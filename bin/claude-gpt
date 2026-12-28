@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run Claude Code on OpenAI models through a local, per-account gateway.
 # Plain `claude` and ~/.claude are not touched.
-# https://github.com/CompleteTech-LLC/claude-gpt (MIT)
+# https://github.com/CompleteTech-Agent-Tools/claude-gpt (MIT)
 set -euo pipefail
 default_base="$HOME/.local/share/claude-gpt"
 base="${CLAUDE_GPT_HOME:-$default_base}"

@@ -16,7 +16,7 @@
 ![Language Shell](https://img.shields.io/badge/language-Shell-1E3A8A)
 ![Type CLI tool](https://img.shields.io/badge/type-CLI%20tool-005ADD)
 ![License MIT](https://img.shields.io/badge/license-MIT-64748B)
-[![Tests](https://github.com/CompleteTech-LLC/claude-gpt/actions/workflows/test.yml/badge.svg)](https://github.com/CompleteTech-LLC/claude-gpt/actions/workflows/test.yml)
+[![Tests](https://github.com/CompleteTech-Agent-Tools/claude-gpt/actions/workflows/test.yml/badge.svg)](https://github.com/CompleteTech-Agent-Tools/claude-gpt/actions/workflows/test.yml)
 <!-- showcase:badges:end -->
 
 <!-- showcase:tagline:start -->
@@ -49,7 +49,7 @@ This is an unofficial project. It is not affiliated with, endorsed by or support
 You need Linux on x86-64 or ARM64, Bash, `curl`, `jq`, `openssl`, and [Claude Code](https://code.claude.com/docs/en/setup). For accounts, you need a ChatGPT plan that includes Codex.
 
 ```bash
-git clone https://github.com/CompleteTech-LLC/claude-gpt.git
+git clone https://github.com/CompleteTech-Agent-Tools/claude-gpt.git
 cd claude-gpt
 ./install.sh --shell-function
 ```
