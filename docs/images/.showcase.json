@@ -1,0 +1,130 @@
+{
+ "config_sha256": "2e037177d2e93c7b51a4f3230e5750a29284bde1dc2c6c7fcfaf88fb960e6ee7",
+ "evidence": {
+  "config_sha256": "2e037177d2e93c7b51a4f3230e5750a29284bde1dc2c6c7fcfaf88fb960e6ee7",
+  "inputs": {
+   "description": "Run Claude Code on OpenAI models with your ChatGPT plan, leaving your normal setup untouched.",
+   "icon_sha256": "1d9ff8c4761655f3178ea22e9bbe198adbe7ef7041b17b4070a7c55f1228e797",
+   "language": "Shell",
+   "license": "MIT",
+   "override_sha256": "0322122fb1f58933fc6b658656eecaf63d9bcbab25d7227c82f7a5df20557b49",
+   "owner": "CompleteTech-LLC",
+   "repo": "claude-gpt",
+   "topics": [
+    "chatgpt",
+    "claude-code",
+    "cli",
+    "completetech",
+    "openai",
+    "shell"
+   ],
+   "type": "workspace",
+   "visibility": "public"
+  },
+  "missing": [],
+  "outputs": {
+   "README.md": {
+    "sha256": "6cca8e8d95d7785fddcf0af2d1d531be10ff74838ff02bae99dacb19cfea9e0f"
+   },
+   "docs/images/banner.png": {
+    "sha256": "28bafe9c2bce711e121589a6a1351a3f85b58e7b2cc0f670037218f2d7bf7747"
+   },
+   "docs/images/card.svg": {
+    "sha256": "89f3f380161a269698ec1671c0482845144657f3e1cd183a1511ede0317af890"
+   },
+   "docs/images/overview.png": {
+    "sha256": "18ef7456e4c1719b4f2d459d1ef6b1d4085115f1f3ff9410e20446df64189862"
+   }
+  },
+  "pending_jobs": false,
+  "scope": "recorded-outputs",
+  "version": 1
+ },
+ "fingerprint": "360885d24d3d24c04eb1181c9cd14508fc51b7b260db004c47acb26300a723b1",
+ "inputs": {
+  "description": "Run Claude Code on OpenAI models with your ChatGPT plan, leaving your normal setup untouched.",
+  "icon_sha256": "1d9ff8c4761655f3178ea22e9bbe198adbe7ef7041b17b4070a7c55f1228e797",
+  "language": "Shell",
+  "license": "MIT",
+  "override_sha256": "0322122fb1f58933fc6b658656eecaf63d9bcbab25d7227c82f7a5df20557b49",
+  "owner": "CompleteTech-LLC",
+  "repo": "claude-gpt",
+  "topics": [
+   "chatgpt",
+   "claude-code",
+   "cli",
+   "completetech",
+   "openai",
+   "shell"
+  ],
+  "type": "workspace",
+  "visibility": "public"
+ },
+ "outputs": {
+  "banner.png": {
+   "bytes": 134934,
+   "chips": [
+    {
+     "box": [
+      520,
+      243.0,
+      184.4,
+      38
+     ],
+     "kind": "key",
+     "source": "override",
+     "text": "claude --openai"
+    },
+    {
+     "box": [
+      716.4,
+      243.0,
+      163.7,
+      38
+     ],
+     "kind": "attr",
+     "source": "override",
+     "text": "Multi-account"
+    }
+   ],
+   "fingerprint": "360885d24d3d24c04eb1181c9cd14508fc51b7b260db004c47acb26300a723b1",
+   "icon_source": "override",
+   "px": [
+    2560,
+    720
+   ],
+   "scale": 2,
+   "sha256": "28bafe9c2bce711e121589a6a1351a3f85b58e7b2cc0f670037218f2d7bf7747"
+  },
+  "card.svg": {
+   "bytes": 24542,
+   "fingerprint": "360885d24d3d24c04eb1181c9cd14508fc51b7b260db004c47acb26300a723b1",
+   "sha256": "89f3f380161a269698ec1671c0482845144657f3e1cd183a1511ede0317af890"
+  }
+ },
+ "provenance": {
+  "fingerprint": "360885d24d3d24c04eb1181c9cd14508fc51b7b260db004c47acb26300a723b1",
+  "first_run_at": "2026-12-28T19:06:10Z",
+  "last_changed_at": "2026-12-28T19:06:10Z",
+  "last_run_at": "2026-12-28T19:06:10Z",
+  "publisher": "CompleteTech LLC",
+  "run_count": 1,
+  "skill": "github-showcase-skill",
+  "skill_url": "https://github.com/CompleteTech-Skills/github-showcase-skill",
+  "skill_version": "1.0.0",
+  "standard": "ct-std-v1",
+  "surfaces": [
+   "README.md",
+   "docs/images/banner.png",
+   "docs/images/card.svg",
+   "docs/images/overview.png"
+  ],
+  "target": {
+   "id": "CompleteTech-LLC/claude-gpt",
+   "kind": "repo"
+  }
+ },
+ "schema": 1,
+ "skill_version": "1.0.0",
+ "standard": "ct-std-v1"
+}

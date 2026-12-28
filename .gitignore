@@ -1,0 +1,5 @@
+# Sign-ins and local state must never be committed.
+auth/
+accounts/
+*.log
+.env

@@ -1,0 +1,8 @@
+# Showcase overrides for claude-gpt (content only; colours and fonts come from the skill's brand.yaml).
+for: CompleteTech-LLC/claude-gpt
+type: cli
+icon: assets/icon.png
+subtitle: "Claude Code on OpenAI models, one flag away"
+chips:
+  key: ["claude --openai"]
+  attrs: ["Multi-account"]

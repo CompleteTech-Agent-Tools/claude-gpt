@@ -1,0 +1,10 @@
+[Unit]
+Description=Local OpenAI gateway for Claude Code (account %i)
+
+[Service]
+WorkingDirectory=%h/.local/share/claude-gpt/accounts/%i
+ExecStart=%h/.local/share/claude-gpt/bin/cli-proxy-api -config %h/.local/share/claude-gpt/accounts/%i/config.yaml
+Restart=on-failure
+RestartSec=2
+UMask=0077
+NoNewPrivileges=yes

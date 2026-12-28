@@ -1,0 +1,155 @@
+#!/usr/bin/env bash
+# Run Claude Code on OpenAI models through a local, per-account gateway.
+# Plain `claude` and ~/.claude are not touched.
+# https://github.com/CompleteTech-LLC/claude-gpt (MIT)
+set -euo pipefail
+default_base="$HOME/.local/share/claude-gpt"
+base="${CLAUDE_GPT_HOME:-$default_base}"
+proxy="$base/bin/cli-proxy-api"
+default_file="$base/default-account"
+
+usage() {
+    cat <<'USAGE'
+Usage: claude --openai [--account NAME] [Claude Code arguments]
+       claude --openai --login [--account NAME]   connect a ChatGPT account
+       claude --openai --accounts                 list accounts
+       claude --openai --set-default NAME         choose the default account
+       claude --openai --stop [--account NAME]    stop an account's gateway
+(claude-gpt is the same command without --openai.)
+USAGE
+}
+die() { printf 'claude-gpt: %s\n' "$*" >&2; exit 1; }
+valid() { [[ $1 =~ ^[a-z0-9][a-z0-9@._-]*$ ]] || die "use an email address or a short name (letters, digits, . - _ @)"; }
+# An account is ready only once it is bound to OpenAI's "Sign in with ChatGPT".
+credential() {
+    local f
+    for f in "$base/accounts/$1/auth"/*.json; do
+        [[ -f $f ]] && jq -e '.type == "codex"' "$f" >/dev/null 2>&1 && { printf '%s\n' "$f"; return 0; }
+    done
+    return 1
+}
+ready() { local f; f=$(credential "$1") && jq -e '.use_siwc == true and (.siwc.client_id // "") != ""' "$f" >/dev/null; }
+
+port_open() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
+# The systemd unit covers the default location; anything else runs as a plain background process.
+use_systemd() { [[ $base == "$default_base" ]] && systemctl --user cat claude-gpt@.service >/dev/null 2>&1; }
+answers() { curl -fsS -m 2 -o /dev/null -H @<(printf 'Authorization: Bearer %s' "$key") "$url/v1/models" 2>/dev/null; }
+start_gateway() {
+    if use_systemd; then systemctl --user start "claude-gpt@$account.service"; return; fi
+    (cd "$dir" && umask 077 && exec nohup "$proxy" -config "$dir/config.yaml" >"$dir/gateway.log" 2>&1 </dev/null) &
+    printf '%s\n' "$!" > "$dir/pid"
+}
+stop_gateway() {
+    if use_systemd; then systemctl --user stop "claude-gpt@$account.service" 2>/dev/null || true; return; fi
+    local pid
+    pid=$(cat "$dir/pid" 2>/dev/null) || return 0
+    # Only stop the process if it is still this account's gateway.
+    if [[ $(tr '\0' ' ' 2>/dev/null < "/proc/$pid/cmdline") == *"-config $dir/config.yaml"* ]]; then kill "$pid"; fi
+    rm -f -- "$dir/pid"
+}
+
+account='' action=run
+while (($#)); do
+    case $1 in
+        --openai) shift ;;
+        --account) (($# > 1)) || die "--account needs a name"; account=$2; shift 2 ;;
+        --account=*) account=${1#*=}; shift ;;
+        --login) action=login; shift ;;
+        --accounts) action=list; shift ;;
+        --set-default) (($# > 1)) || die "--set-default needs a name"; action=default; account=$2; shift 2 ;;
+        --stop) action=stop; shift ;;
+        --openai-help) usage; exit 0 ;;
+        *) break ;;
+    esac
+done
+[[ -n $account ]] || account=$(cat "$default_file" 2>/dev/null || echo main)
+account=${account,,}
+valid "$account"
+dir="$base/accounts/$account"
+
+case $action in
+    list)
+        for d in "$base/accounts"/*/; do
+            [[ -d $d ]] || { echo "No accounts yet. Run: claude --openai --login"; break; }
+            n=$(basename "$d"); s="not signed in"; ready "$n" && s=ready
+            [[ $n == "$account" ]] && s+=" (default)"
+            e=$(jq -r '.email // empty' "$(credential "$n" || echo /dev/null)")
+            [[ -n $e && $e != "$n" ]] && s+=", $e"
+            printf '%-28s %s\n' "$n" "$s"
+        done
+        exit 0 ;;
+    default)
+        [[ -d $dir ]] || die "no account named $account"
+        printf '%s\n' "$account" > "$default_file"; echo "Default account: $account"; exit 0 ;;
+    stop)
+        stop_gateway; echo "Stopped the gateway for $account."; exit 0 ;;
+    login)
+        [[ -x $proxy ]] || die "the gateway is not installed; run install.sh"
+        umask 077
+        mkdir -p "$dir/auth"
+        if [[ ! -f $dir/config.yaml ]]; then
+            port=8317
+            while grep -qsx "$port" "$base/accounts"/*/port || port_open "$port"; do port=$((port + 1)); done
+            printf '%s\n' "$port" > "$dir/port"
+            printf 'local-%s\n' "$(openssl rand -hex 32)" > "$dir/key"
+            cat > "$dir/config.yaml" <<YAML
+config-version: 8
+server:
+  host: "127.0.0.1"
+  port: $port
+management:
+  allow-remote: false
+  secret-key: ""
+  disable-control-panel: true
+access:
+  api-keys: ["$(cat "$dir/key")"]
+client:
+  claude:
+    show-codex-commentary: true
+upstream:
+  codex:
+    disable-codex-cloaking: true
+oauth:
+  auth-dir: "$dir/auth"
+plugins:
+  enabled: false
+YAML
+        fi
+        stop_gateway
+        cd "$dir"
+        if ! credential "$account" >/dev/null; then
+            echo "Step 1 of 2: sign in to the OpenAI account you want to call \"$account\"."
+            "$proxy" -config "$dir/config.yaml" -codex-login
+        fi
+        cred=$(credential "$account") || die "sign-in did not finish; run the same command again"
+        email=$(jq -r '.email // empty | ascii_downcase' "$cred")
+        if [[ $account == *@* && -n $email && $email != "$account" ]]; then
+            rm -f -- "$cred"
+            die "the browser signed in as $email, not $account. Switch accounts in the browser and run this again"
+        fi
+        echo "Step 2 of 2: allow plan usage with Sign in with ChatGPT. Use the same account."
+        "$proxy" -config "$dir/config.yaml" -siwc-bind "$cred"
+        ready "$account" || die "step 2 did not finish; run the same command again"
+        [[ -f $default_file ]] || printf '%s\n' "$account" > "$default_file"
+        echo "Account \"$account\" is ready."
+        exit 0 ;;
+esac
+
+ready "$account" || die "account \"$account\" is not signed in. Run: claude --openai --login --account $account"
+key=$(cat "$dir/key") url="http://127.0.0.1:$(cat "$dir/port")"
+if ! answers; then
+    start_gateway
+    for _ in {1..50}; do answers && up=1 && break; sleep 0.2; done
+    [[ ${up:-} ]] || die "the gateway did not start. See: journalctl --user -u claude-gpt@$account (or $dir/gateway.log)"
+fi
+
+unset ANTHROPIC_API_KEY ANTHROPIC_MODEL
+export CLAUDE_CONFIG_DIR="${CLAUDE_GPT_CONFIG_DIR:-$HOME/.claude-openai}" ANTHROPIC_BASE_URL="$url" ANTHROPIC_AUTH_TOKEN="$key"
+caps=effort,xhigh_effort,max_effort,thinking,adaptive_thinking,interleaved_thinking
+map() { export "ANTHROPIC_DEFAULT_$1_MODEL=$2" "ANTHROPIC_DEFAULT_$1_MODEL_NAME=$3" \
+    "ANTHROPIC_DEFAULT_$1_MODEL_DESCRIPTION=OpenAI, account: $account" "ANTHROPIC_DEFAULT_$1_MODEL_SUPPORTED_CAPABILITIES=$caps"; }
+map FABLE  "${CLAUDE_GPT_OPUS:-gpt-6.3-astra}" "${CLAUDE_GPT_OPUS:-GPT-6.3 Astra}"
+map OPUS   "${CLAUDE_GPT_OPUS:-gpt-6.3-astra}" "${CLAUDE_GPT_OPUS:-GPT-6.3 Astra}"
+map SONNET "${CLAUDE_GPT_SONNET:-gpt-6.2-sol}" "${CLAUDE_GPT_SONNET:-GPT-6.2 Sol}"
+map HAIKU  "${CLAUDE_GPT_HAIKU:-gpt-6-luna}"   "${CLAUDE_GPT_HAIKU:-GPT-6 Luna}"
+exec claude "$@"
