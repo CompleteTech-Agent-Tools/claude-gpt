@@ -83,6 +83,23 @@ Sign-in opens your browser twice: once for Codex, and once to allow use of your 
 
 An account name can be an email address or a short name such as `work`. If you use an email address, sign-in stops when the browser is logged in to a different account.
 
+### Fast and Ultrafast
+
+In a GPT session, type `/fast` or `/ultrafast` to choose a speed. Repeat the active command to return to Standard. Both commands accept `on`, `off`, and `status`. The lightning bolt beside the prompt shows your selection. The next request uses it without changing models or reasoning effort.
+
+| Model | Fast | Ultrafast |
+|---|---|---|
+| GPT-6.3 Astra (Opus and Fable) | Yes | No |
+| GPT-6.2 Astra | Yes | Yes |
+| GPT-6.2 Sol (Sonnet) | Yes | Yes |
+| GPT-6 Luna (Haiku) | Yes | No |
+
+For example, start with `claude --openai --model gpt-6.2-astra` and run `/ultrafast`. In an existing session, use `/model gpt-6.2-astra` first. Selecting an unsupported speed leaves your current selection in place. Changing models, clearing the conversation, or starting or resuming a session resets the selection to Standard.
+
+Speed requests depend on your [OpenAI plan and workspace permissions](https://learn.chatgpt.com/docs/agent-configuration/speed). Both speeds can [use more of your allowance or credits](https://learn.chatgpt.com/docs/pricing#speed-multipliers). The indicator shows the speed requested. OpenAI decides whether to serve it. If you previously forced a speed with `CLAUDE_CODE_EXTRA_BODY`, remove that override first. Standard leaves existing request fields alone.
+
+Run `./install.sh` to update an existing installation, then open a new GPT session. These commands use a bundled [Claude Code mod](https://code.claude.com/docs/en/plugins/mods/overview), tested on 2.1.358. They require mods and access to model request hooks. Plain `claude` keeps its own `/fast` command.
+
 ## Configuration
 
 Claude Code's model names map to OpenAI models. Set a variable to use a different one:
@@ -117,16 +134,18 @@ flowchart LR
     plain["claude"] --> normal["Your normal Claude Code"]
 ```
 
-The launcher sets a few environment variables for one process and starts Claude Code. The gateway translates between the two APIs and starts on demand, through systemd when it is available.
+The launcher sets a few environment variables and loads the `gpt-speed` mod for that Claude Code process. The mod keeps the speed selection in memory and sets `service_tier` only on Messages requests for the selected model going to the local gateway. The gateway translates between the two APIs and starts on demand, through systemd when it is available.
 
 ## Development
 
 ```bash
+node --test tests/speed.mjs      # speed commands and request routing
+claude plugin validate speed     # check the mod with Claude Code
 ./tests/smoke.sh                 # no account needed
 REAL_CLAUDE=1 ./tests/smoke.sh   # also drives your installed Claude Code
 ```
 
-The test installs into a throwaway home folder and runs the real gateway against a fake OpenAI server.
+The smoke test installs into a throwaway home folder and runs the real gateway against a fake OpenAI server. With `REAL_CLAUDE=1` it also checks the speed tiers that reach the server for GPT-6.2 Astra and Sol.
 
 ## Notes
 

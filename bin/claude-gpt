@@ -16,6 +16,9 @@ Usage: claude --openai [--account NAME] [Claude Code arguments]
        claude --openai --set-default NAME         choose the default account
        claude --openai --stop [--account NAME]    stop an account's gateway
 (claude-gpt is the same command without --openai.)
+
+Use /fast or /ultrafast in a GPT session. Repeat the command for Standard.
+Both commands accept on, off, and status.
 USAGE
 }
 die() { printf 'claude-gpt: %s\n' "$*" >&2; exit 1; }
@@ -152,4 +155,11 @@ map FABLE  "${CLAUDE_GPT_OPUS:-gpt-6.3-astra}" "${CLAUDE_GPT_OPUS:-GPT-6.3 Astra
 map OPUS   "${CLAUDE_GPT_OPUS:-gpt-6.3-astra}" "${CLAUDE_GPT_OPUS:-GPT-6.3 Astra}"
 map SONNET "${CLAUDE_GPT_SONNET:-gpt-6.2-sol}" "${CLAUDE_GPT_SONNET:-GPT-6.2 Sol}"
 map HAIKU  "${CLAUDE_GPT_HAIKU:-gpt-6-luna}"   "${CLAUDE_GPT_HAIKU:-GPT-6 Luna}"
-exec claude "$@"
+# Make the Ultrafast-capable Astra easy to select without replacing a user's custom model.
+if [[ -z ${ANTHROPIC_CUSTOM_MODEL_OPTION:-} && $ANTHROPIC_DEFAULT_OPUS_MODEL != gpt-6.2-astra &&
+      $ANTHROPIC_DEFAULT_SONNET_MODEL != gpt-6.2-astra && $ANTHROPIC_DEFAULT_HAIKU_MODEL != gpt-6.2-astra ]]; then
+    export ANTHROPIC_CUSTOM_MODEL_OPTION=gpt-6.2-astra ANTHROPIC_CUSTOM_MODEL_OPTION_NAME="GPT-6.2 Astra"
+    export ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION="OpenAI, Fast and Ultrafast on eligible plans"
+    export ANTHROPIC_CUSTOM_MODEL_OPTION_SUPPORTED_CAPABILITIES="$caps"
+fi
+exec claude --plugin-dir "$default_base/bin/gpt-speed" "$@"

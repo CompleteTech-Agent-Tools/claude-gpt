@@ -1,0 +1,7 @@
+{
+  "name": "gpt-speed",
+  "version": "1.0.0",
+  "license": "MIT",
+  "description": "Choose the OpenAI response speed for this claude-gpt session.",
+  "author": { "name": "CompleteTech LLC" }
+}

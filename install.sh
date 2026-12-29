@@ -47,6 +47,7 @@ install -d -m 700 "$base" "$base/bin" "$base/accounts"
 binary="cli-proxy-api-$proxy_version"
 if [[ ! -x $base/bin/$binary ]]; then
     tmp=$(mktemp -d)
+    trap 'rm -rf -- "${tmp:?}"' EXIT
     archive="CLIProxyAPI_${proxy_version}_linux_${arch}.tar.gz"
     echo "Downloading CLIProxyAPI $proxy_version ..."
     curl -fsSL -o "$tmp/proxy.tar.gz" \
@@ -55,12 +56,13 @@ if [[ ! -x $base/bin/$binary ]]; then
     tar -xzf "$tmp/proxy.tar.gz" -C "$tmp" cli-proxy-api LICENSE
     install -m 755 "$tmp/cli-proxy-api" "$base/bin/$binary"
     install -m 644 "$tmp/LICENSE" "$base/bin/LICENSE"
-    rm -f -- "$tmp/proxy.tar.gz" "$tmp/cli-proxy-api" "$tmp/LICENSE"
-    rmdir -- "$tmp"
 fi
 ln -sfn "$binary" "$base/bin/cli-proxy-api"
 
 # 2. Launcher and on-demand service.
+for file in .claude-plugin/plugin.json hooks/hooks.json hooks/register.mjs; do
+    install -D -m 644 "$here/speed/$file" "$base/bin/gpt-speed/$file"
+done
 install -D -m 755 "$here/bin/claude-gpt" "$HOME/.local/bin/claude-gpt"
 if systemctl --user show-environment >/dev/null 2>&1; then
     install -D -m 644 "$here/systemd/claude-gpt@.service" "$HOME/.config/systemd/user/claude-gpt@.service"
