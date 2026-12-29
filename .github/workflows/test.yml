@@ -18,5 +18,7 @@ jobs:
           persist-credentials: false
       - name: ShellCheck
         run: shellcheck bin/claude-gpt install.sh uninstall.sh tests/smoke.sh
+      - name: Speed commands
+        run: node --test tests/speed.mjs
       - name: Smoke test
         run: ./tests/smoke.sh

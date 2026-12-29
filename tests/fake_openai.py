@@ -21,7 +21,7 @@ class Handler(BaseHTTPRequestHandler):
         response = {"id": "resp_1", "object": "response", "created_at": 1, "model": body["model"],
                     "status": "in_progress", "output": []}
         self.event("response.created", response=response)
-        item = self.tool_call() if "Bash" in tools and not outputs else self.message(outputs)
+        item = self.tool_call() if "Bash" in tools and not outputs else self.message(outputs, body)
         response.update(status="completed", output=[item],
                         usage={"input_tokens": 10, "output_tokens": 5, "total_tokens": 15})
         self.event("response.completed", response=response)
@@ -42,8 +42,12 @@ class Handler(BaseHTTPRequestHandler):
         self.event("response.output_item.done", output_index=0, item=item)
         return item
 
-    def message(self, outputs):
-        text = f"tool said: {outputs[-1] if outputs else 'nothing'}"
+    def message(self, outputs, body):
+        # With tools disabled, report exactly what reached the Responses endpoint.
+        if outputs:
+            text = f"tool said: {outputs[-1]}"
+        else:
+            text = f"received {body['model']} {body.get('service_tier', 'standard')}"
         where = {"item_id": "msg_1", "output_index": 0, "content_index": 0}
         item = {"id": "msg_1", "type": "message", "role": "assistant", "status": "in_progress", "content": []}
         self.event("response.output_item.added", output_index=0, item=item)
